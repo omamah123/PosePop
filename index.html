@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PosePop — Gesture meme studio</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2242%22%20height%3D%2242%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2219%22%20fill%3D%22%23ffabc2%22%2F%3E%3Cg%20stroke%3D%22%2319161c%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22%23fffaf5%22%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2218%22%20r%3D%227%22%2F%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2217%22%20r%3D%227%22%2F%3E%3Cpath%20d%3D%22M13%2036Q18%2013%2033%2013Q48%2012%2055%2035C64%2056%2010%2062%2013%2036Z%22%2F%3E%3Cpath%20d%3D%22M25%2027v4m15-1%204-3m-4%203%204%201%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20fill%3D%22%23ff91b1%22%20stroke%3D%22none%22%20d%3D%22M29%2034Q34%2031%2039%2034Q34%2044%2029%2034Z%22%2F%3E%3Cpath%20d%3D%22M30%2041q4%205%209%200%22%20fill%3D%22none%22%20stroke-width%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M12%2051Q4%2046%208%2039L6%2032Q8%2026%2012%2030L16%2036L16%2028Q21%2024%2022%2030L22%2039Q29%2039%2024%2047Q21%2054%2012%2051Z%22%2F%3E%3Cpath%20d%3D%22M21%2039q-6%200-6%205%22%20fill%3D%22none%22%20stroke-width%3D%222.4%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111113;color:#f8f6f3;font:15px system-ui,sans-serif}
+main{width:min(100%,max(70vh,calc(200svh - 230px)),1480px);margin:auto}
+nav,.tools,button,b{display:flex;align-items:center;gap:9px}
+nav{height:64px;padding:0 18px;justify-content:space-between}
+b{font-size:25px;font-weight:850;letter-spacing:-1.4px}.pop{color:#ffabc2}@media(max-width:420px){b{font-size:21px;gap:6px}b svg{width:34px}}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;justify-content:center;background:#29292e;border:1px solid #ffffff21;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600}
+button:hover{filter:brightness(1.17)}
+button:focus-visible{outline:3px solid #ffbacc;outline-offset:3px}
+button svg{width:18px;height:18px}#home svg{width:40px;height:40px}@media(max-width:420px){#home svg{width:32px;height:32px}}
+#save,#start{color:#161416;background:#fffafa}
+.stage{display:grid;grid-template-columns:1fr 1fr;overflow:hidden;border-radius:15px}
+section{position:relative;min-width:0;aspect-ratio:1;overflow:hidden}
+.art{background:#faf9f6}
+#drawing,#drawing svg,video,canvas{display:block;width:100%;height:100%}
+video,canvas{position:absolute;inset:0;object-fit:cover;transform:scaleX(-1)}
+.cam{display:grid;place-items:center;background:radial-gradient(ellipse at 18% 90%,#914455,transparent 69%),linear-gradient(145deg,#542b3b,#211a26 80%)}
+.cam.active{background:#111}
+#intro{position:relative;text-align:center;padding:15px}
+#start{margin:auto;border-radius:40px;padding:13px 21px}
+#hint{max-width:300px;font-size:14px}
+#hint:empty,#reading:empty{display:none}
+#stop,#reading{position:absolute;background:#111a;border-radius:30px;font-size:12px;bottom:15px}
+#stop{right:15px}#reading{left:15px;padding:9px 12px}
+.tools{justify-content:center;padding:15px 5px;flex-wrap:wrap}
+.tools button{background:transparent;color:#ddd;border:none}
+[hidden]{display:none!important}
+@media(max-width:680px) and (orientation:portrait){main{width:min(100%,max(340px,calc(100svh - 110px)))}.stage{grid-template-columns:1fr;border-radius:0}section{aspect-ratio:auto;height:calc((100svh - 110px)/2);min-height:210px}nav{height:56px}.tools{padding:6px;gap:2px}.tools button{padding:9px;font-size:13px}#save{padding:8px 12px}#stop,#reading{bottom:8px}}
+
+#drawing{cursor:pointer;touch-action:manipulation}
+@media(prefers-reduced-motion:no-preference){
+  #breath{transform-origin:250px 515px;animation:breathe 3.6s ease-in-out infinite}
+  #lean,#gaze,#paws{transition:transform .21s ease-out}
+  #lean{transform-origin:250px 480px;transform:rotate(var(--tilt,0deg))}
+  #gaze{transform:translate(var(--lookX,0px),var(--lookY,0px))}
+  #lids{transform-origin:250px 179px;animation:blink 7.7s linear infinite;animation-delay:var(--phase,0s)}
+  #snout{transform-origin:248px 278px;animation:sniff 3.1s ease-in-out infinite}
+  #jaw{transform-origin:250px 316px;animation:smile .58s ease-out}
+  #paws{transform-origin:var(--joint,145px) 425px;transform:translate(var(--pawX,0px),var(--pawY,0px)) rotate(var(--wrist,0deg))}
+  #bounce{transform-origin:var(--joint,145px) 425px;animation:pop .49s ease-out}
+  #bounce.wave{animation:wave 1.9s ease-in-out infinite}
+  #effects{transform-origin:250px 170px;animation:pulse 1.8s ease-in-out infinite}
+  @keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.018)}}
+  @keyframes blink{0%,24%,26.5%,71%,73.5%,76%,78%,100%{transform:scaleY(1)}25%,72%,77%{transform:scaleY(.065)}}
+  @keyframes sniff{0%,47%,56%,65%,100%{transform:none}51%,60%{transform:translateY(-3px) scale(1.09,.96)}}
+  @keyframes smile{0%{transform:scale(.78,.55)}45%{transform:scale(1.08,1.22)}100%{transform:none}}
+  @keyframes pop{0%{transform:translateY(34px) rotate(-6deg)}50%{transform:translateY(-11px) rotate(3deg)}100%{transform:none}}
+  @keyframes wave{0%,60%,100%{transform:none}15%,45%{transform:rotate(-10deg)}30%{transform:rotate(9deg)}}
+  @keyframes pulse{50%{transform:translateY(-6px) scale(1.05)}}
+}
+
+/* Welcome screen */
+#home{padding:0;border:0;background:transparent}
+#welcome,main.landing #save,main.landing .cam,main.landing .tools{display:none}
+main.landing{width:min(1160px,90%);min-height:100svh;display:flex;flex-direction:column}
+.landing nav{height:clamp(70px,11svh,102px);padding:0;border-bottom:1px solid #ffffff20}
+.landing .stage{flex:1;grid-template-columns:1fr .92fr;align-items:center;gap:6%;overflow:visible;padding:55px 0 80px}
+.landing #welcome{display:block}
+#welcome h1{font:900 clamp(62px,7.2vw,108px)/.97 system-ui,sans-serif;letter-spacing:-.075em;margin:0 0 26px}
+#welcome p{font-size:clamp(17px,1.45vw,21px);line-height:1.55;color:#d8d4d6;max-width:475px;margin:0 0 30px;letter-spacing:-.02em}
+#enter{background:#ffabc2;color:#21131a;border:none;border-radius:40px;padding:16px 26px;gap:25px;font-size:17px;font-weight:750}
+#enter svg{width:23px;height:23px}
+#welcome small{display:flex;align-items:center;gap:7px;color:#b9b5bb;margin-top:19px;font-size:13px}
+#welcome small svg{flex:none;width:16px;height:16px}
+.landing .art{height:auto;width:92%;justify-self:center;aspect-ratio:1;transform:rotate(5deg);border:clamp(7px,.9vw,13px) solid #fffaf6;border-radius:6px;background:radial-gradient(#c26d8638 1px,transparent 1.5px) 0 0/13px 13px,#ffbace;box-shadow:0 20px 55px #0006;overflow:visible;isolation:isolate}
+.landing .art:before{content:"";position:absolute;inset:0;background:#fffaf6;transform:rotate(-11deg);z-index:-1;border-radius:5px}
+.landing #drawing{background:inherit;overflow:hidden;position:relative}
+.landing #drawing svg>rect{visibility:hidden}
+.landing .art:after{content:"";position:absolute;top:-8%;left:29%;width:42%;height:12%;transform:rotate(-10deg);background:repeating-linear-gradient(0deg,#ffffff26 0 1px,transparent 1px 4px),#ffdf8de8;clip-path:polygon(0 0,100% 0,98% 21%,100% 41%,98% 65%,100% 100%,0 100%,2% 78%,0 55%,2% 28%);pointer-events:none}
+@media(max-width:820px){
+  .landing .stage{grid-template-columns:1fr;gap:38px;padding:38px 0;text-align:center}
+  .landing .art{grid-row:1;width:min(60vw,31svh,300px);min-height:0}
+  #welcome h1{font-size:clamp(43px,9.5vw,70px);margin-bottom:16px}
+  #welcome p{margin:0 auto 22px;font-size:16px;max-width:420px}
+  #enter{margin:auto;padding:13px 22px}
+  #welcome small{justify-content:center;margin-top:14px;font-size:12px}
+  .landing nav{height:65px;justify-content:center}
+}
+
+#welcome ol{list-style:none;counter-reset:step;padding:0;margin:0 auto 22px 0;max-width:460px;text-align:left}
+#welcome li{position:relative;display:block;padding-left:42px;counter-increment:step;margin-bottom:15px;font-size:clamp(16px,1.36vw,19px);line-height:1.45;color:#e8e5e6}
+#welcome li:before{content:counter(step);position:absolute;left:0;top:0;width:27px;height:27px;display:grid;place-items:center;border-radius:50%;background:#ffabc21a;color:#ffabc2;font-size:14px;font-weight:750}
+#welcome strong{color:white;font-weight:650}
+#welcome p{font-size:16px;color:#bdb8bf;max-width:440px}
+@media(max-width:820px){
+ #welcome ol{margin:0 auto 17px;max-width:400px}
+ #welcome li{font-size:15px;margin-bottom:12px;padding-left:36px}
+ #welcome p{font-size:14px;max-width:380px}
+ .landing .art{width:min(45vw,22svh,230px)}
+ .landing .stage{gap:30px;padding:29px 0}
+ #welcome h1 br{display:none}
+ #welcome h1{font-size:clamp(30px,8vw,55px)}
+}
+</style>
+<main class="landing">
+<nav><button id="home" aria-label="PosePop home"><b><svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" rx="19" fill="#ffabc2"/><g stroke="#19161c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="#fffaf5"><circle cx="22" cy="18" r="7"/><circle cx="46" cy="17" r="7"/><path d="M13 36Q18 13 33 13Q48 12 55 35C64 56 10 62 13 36Z"/><path d="M25 27v4m15-1 4-3m-4 3 4 1" stroke-width="4"/><path fill="#ff91b1" stroke="none" d="M29 34Q34 31 39 34Q34 44 29 34Z"/><path d="M30 41q4 5 9 0" fill="none" stroke-width="2.5"/><path d="M12 51Q4 46 8 39L6 32Q8 26 12 30L16 36L16 28Q21 24 22 30L22 39Q29 39 24 47Q21 54 12 51Z"/><path d="M21 39q-6 0-6 5" fill="none" stroke-width="2.4"/></g></svg><span>Pose<span class="pop">Pop</span></span></b></button>
+<button id="save"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 3v13m-6-6 6 6 6-6M4 16v5h16v-5"/></svg><span id="saveLabel">Save</span></button></nav>
+<div class="stage">
+<div id="welcome">
+<h1>You pose. <br><span class="pop">He copies.</span></h1>
+<ol>
+<li>Choose <strong>Enable camera</strong> and allow access.</li>
+<li>Hold a hand pose for a second. Watch the hamster copy you.</li>
+<li>Choose <strong>Save</strong> to download your side-by-side photo.</li>
+</ol>
+<p>No camera? Tap the hamster to change his pose, then choose <strong>Save</strong>.</p>
+<button id="enter">Start PosePop <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+<small><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>Camera frames stay on your device.</small>
+</div>
+<section class="art"><div id="drawing" aria-live="polite"></div></section>
+<section class="cam"><video autoplay playsinline muted></video><canvas></canvas>
+<div id="intro"><p id="hint" role="status"></p><button id="start"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l6-4v12l-6-4Z"/></svg>Enable camera</button></div>
+<button id="stop" hidden>Stop camera</button><div id="reading" hidden></div></section>
+</div>
+<div class="tools"><button id="choose">Use my image</button><input type="file" id="file" hidden accept="image/png,image/jpeg,image/webp"><button id="reset" hidden>Reset image</button></div></main>
+<script>
+const $=s=>document.querySelector(s), ink='#151515'
+const poses=[
+['Thumb_Up','Thumbs up','','','M26 85Q8 78 14 47L32 32Q37 26 37 12C37 -3 55 3 55 18L53 36H77Q94 38 86 53Q91 62 83 69Q84 82 70 85Z M86 53H67M83 69H65'],
+['Victory','Peace','','','M29 86Q11 79 14 51Q15 43 25 44L16 15Q13 0 28 5L45 42L57 9Q67 -3 73 11L63 45Q74 40 77 51Q91 50 85 67Q82 84 67 87Z M24 44Q61 41 55 58L37 62M77 51L72 64Q61 70 60 58L63 45'],
+['Open_Palm','Open palm','','','M31 85L5 52Q1 39 14 43L25 54L19 19Q22 7 32 16L39 42L37 9Q43 -2 51 8L54 41L57 14Q66 3 71 16L69 45L78 27Q89 19 91 33L85 67Q81 86 67 87Z M26 54Q44 53 47 69'],
+['Closed_Fist','Fist','','','M24 83Q7 71 12 43Q13 32 22 34V24Q28 12 40 21Q49 8 59 21Q72 15 76 29Q91 25 89 45L84 68Q79 83 67 84Z M22 34L48 36Q61 49 43 54H29M40 21V35M59 21V44Q66 54 75 44L76 29M75 44Q82 52 88 45'],
+['Pointing_Up','Point up','','','M28 85Q12 73 13 48Q15 39 29 40L28 12Q36 -3 46 10L48 39Q58 31 65 41Q76 35 80 48Q93 47 87 68Q82 84 68 86Z M29 40Q66 39 51 56L32 59M65 41V55Q70 65 79 57L80 48'],
+['ILoveYou','Love','','','M29 84L4 53Q2 40 15 44L28 54L20 12Q25 -1 36 9L45 42Q54 34 61 43Q66 37 72 43L83 18Q95 14 95 27L86 68Q81 86 68 86Z M45 42L47 56Q53 66 61 56V43M61 56Q69 67 75 56L72 43'],
+['Thumb_Down','Thumbs down','','','']]
+poses[6][4]=poses[0][4]
+
+// The last six reactions reuse a pair of mirrored paws.
+poses.push(
+['OK','OK','','','M29 86Q8 72 11 52Q14 39 29 44Q42 48 34 56Q22 49 23 60Q29 74 41 58Q45 46 23 40Q8 34 18 26Q35 20 47 38L39 12Q38 1 50 5L60 36L62 10Q67 0 74 10L73 41L83 23Q94 18 94 31L85 67Q80 85 66 86Z'],
+['Rock','Rock on','','','M30 86Q9 73 15 49Q17 39 28 43L20 12Q24 0 34 8L46 42Q51 32 62 42Q67 36 72 44L83 16Q94 10 95 24L85 70Q79 85 64 86Z M27 43L48 49Q56 61 42 62L31 59M62 42L62 59Q70 66 75 54L72 44'],
+['Shaka','Call me','','','M33 85L5 48Q4 36 16 40L31 53L29 36Q34 26 44 34Q51 24 60 34Q68 29 73 41L83 14Q94 8 95 22L86 67Q79 84 65 85Z M31 53Q41 63 46 51L44 34M46 51Q54 62 61 51L60 34M61 51Q68 60 73 48L73 41'],
+['Three','Three','','','M32 85Q12 73 13 48Q17 36 28 44L17 14Q22 2 31 11L44 41L42 7Q49 -1 55 8L58 40L67 12Q77 6 80 19L73 47Q90 36 88 57Q86 83 68 86Z M26 44Q52 42 53 57L37 63M73 47Q62 72 81 62'],
+['Four','Four','','','M30 85Q9 74 14 51L11 19Q16 7 25 16L32 41L31 8Q38 -2 45 8L48 38L54 11Q62 3 68 15L64 43L77 24Q89 20 90 33L82 66Q77 84 64 86Z M15 51Q27 40 53 50Q59 63 38 63L30 72'])
+const doubles=[0,1,2,3,5,6]
+for(const n of doubles)poses.push(['Double_'+poses[n][0],['Double thumbs up','Double peace','Hands up','Boxing','All love','Double thumbs down'][doubles.indexOf(n)],'','',poses[n][4]])
+
+function expression(i,eye){
+const eyes=[
+eye,
+'<path d="M191 162L223 180L190 191" fill="none" stroke-width="7"/>',
+'<circle cx="210" cy="179" r="22"/><circle cx="214" cy="178" r="9" fill="#222"/>',
+'<path d="M187 155L229 177" stroke-width="7"/><circle cx="210" cy="186" r="10" fill="#222"/>',
+'<path d="M189 154Q205 138 224 152" fill="none"/>'+eye,
+'<path d="M208 203C158 169 195 143 208 166C228 138 255 175 208 203" fill="#ff7294"/>',
+'<path d="M190 159Q200 174 226 150" fill="none" stroke-width="5"/>'+eye+'<path d="M197 194Q180 239 204 225L211 194" fill="#97ddff"/>',
+'<path fill="#ffdc54" d="M208 151L215 170L237 171L219 184L224 204L208 192L190 204L196 184L180 171L201 170Z"/>',
+'<path fill="#19171a" d="M175 163L248 166Q246 214 197 201Z"/><path stroke="white" d="M203 170L193 184M217 170L202 191"/>',
+'<path d="M189 181Q207 156 226 183" fill="none" stroke-width="6"/>',
+'<path d="M190 173H227" stroke-width="7"/>',
+'<path d="M191 159L225 195M191 195L225 159" stroke-width="7"/>'
+]
+const k=[0,1,2,3,4,5,6,7,8,9,10,11,7,9,2,3,5,6][i]
+const right=i===7?eyes[1]:eyes[k]
+const blush=[5,9,12,13,16].includes(i)?'<g fill="#ffb5c4" stroke="none"><ellipse cx="185" cy="225" rx="21" ry="9"/><ellipse cx="313" cy="225" rx="21" ry="9"/></g>':''
+return blush+eyes[k]+'<g transform="translate(500 0) scale(-1 1)">'+right+'</g>'
+}
+function accents(i){
+const symbols=['','','','','','','','spark','bolt','ring','spark','sweat','spark','spark','sweat','bolt','heart','rain']
+const paths={
+spark:['#ffd85a','M0 -22Q4 -3 17 0Q3 5 0 23Q-4 4 -17 0Q-4 -4 0 -22Z'],
+bolt:['#ffb535','M6 -25L-16 2L-2 1L-8 23L16 -6L3 -4Z'],
+heart:['#ff7599','M0 17C-44 -12 -9 -29 0 -10C11 -30 42 -11 0 17Z'],
+sweat:['#9edcf7','M0 -23C-44 30 43 30 0 -23Z'],
+rain:['#9edcf7','M0 -23C-44 30 43 30 0 -23Z'],
+ring:['none','M-7 -12Q5 0 -7 13M4 -20Q23 0 4 20']}
+const a=paths[symbols[i]]
+return a?[[111,131,1],[382,117,.86],[427,163,.54]].map(([x,y,s])=>'<path transform="translate('+x+' '+y+') scale('+s+')" stroke="#201c21" stroke-width="3" fill="'+a[0]+'" d="'+a[1]+'"/>').join(''):''
+}
+function hand(i,color){return '<path fill="'+color+'" stroke="'+ink+'" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="'+(i===6?'translate(0 91) scale(1 -1)':'scale(1)')+'" d="'+poses[i][4]+'"/>'}
+let selected=-1,source=''
+
+
+// Keep motion on the preview container so exported SVGs stay in a neutral pose.
+function trackPalm(hands,w,h){
+if(!hands.length)return
+const p=hands.reduce((sum,hand)=>[sum[0]+hand[9].x,sum[1]+hand[9].y],[0,0])
+const side=Math.min(w,h)
+aim((1-2*p[0]/hands.length)*w/side,(2*p[1]/hands.length-1)*h/side,450)
+}
+let holdUntil=0
+function aim(x,y,duration){
+const style=$('#drawing').style
+x=Math.max(-1,Math.min(1,x));y=Math.max(-1,Math.min(1,y))
+holdUntil=performance.now()+duration
+for(const [key,value] of Object.entries({
+  tilt:x*2.3+'deg',lookX:x*9+'px',lookY:y*7+'px',
+  pawX:x*18+'px',pawY:y*24+'px',wrist:x*(selected>=12?3:7)+'deg'
+}))style.setProperty('--'+key,value)
+}
+if(typeof window!=='undefined'){
+const stage=$('#drawing')
+stage.addEventListener('pointermove',e=>{
+  if(stream)return
+  const r=stage.getBoundingClientRect()
+  aim(2*(e.clientX-r.left)/r.width-1,2*(e.clientY-r.top)/r.height-1,1450)
+})
+function glance(){
+  if(!document.hidden&&performance.now()>holdUntil){
+    const center=Math.random()<.45
+    aim(center?0:Math.random()*1.3-.65,center?0:Math.random()*.65-.4,0)
+  }
+  setTimeout(glance,900+Math.random()*1450)
+}
+setTimeout(glance,1200)
+}
+
+function show(i){
+selected=i
+const style=$('#drawing').style
+if(style.setProperty){
+  style.setProperty('--joint',i>=12?'250px':'145px')
+  style.setProperty('--phase',-(performance.now()%7700)/1000+'s')
+}
+const [,label]=poses[i]
+const mouth=['M219 316Q228 336 282 332','M218 314Q250 349 286 313Q259 385 218 314Z','M236 332a16 19 0 1 0 32 0a16 19 0 1 0 -32 0','M221 332L240 324L252 330L279 320','M231 328Q257 333 279 322','M222 317Q255 352 286 316','M222 339Q252 316 284 335','M224 319Q248 352 277 311','M215 332Q248 332 282 316','M228 317Q253 351 283 312','M222 326H279','M219 322Q230 310 249 327T282 325','M215 308Q248 321 285 308Q250 393 215 308Z','M211 312Q248 372 285 309','M230 332a22 30 0 1 0 44 0a22 30 0 1 0 -44 0','M220 332L236 324L255 337L280 324','M228 313Q250 328 277 313Q251 372 228 313Z','M217 349Q249 289 284 349Z'][i]
+const n=doubles[i-12]??i
+const thumb=`<g transform="${n===6?'translate(0 622) scale(1 -1)':''}">
+<path d="M161 441Q128 454 76 444Q43 442 49 416Q23 406 39 378Q12 355 38 331Q24 302 49 295L83 295C79 263 69 197 101 174Q122 160 143 177Q149 182 146 211L145 265Q146 297 172 315Q190 337 174 389Z"/>
+<path d="M49 295Q99 287 132 318Q153 349 122 354L42 333M39 378Q67 396 116 396Q144 398 136 371L122 354M49 416Q90 433 130 427Q149 417 134 392M106 312Q102 329 120 335M146 322Q159 309 173 306"/>
+</g>`
+const single=n===0||n===6?thumb:'<g transform="translate(9 174) scale(2.48)">'+hand(n,'#fffefa').replace('stroke-width="5"','stroke-width="1.25"')+'</g>'
+const paw=i<12?single:'<g transform="translate(1 115) scale(.76)">'+single+'</g><g transform="translate(499 115) scale(-.76 .76)">'+single+'</g>'
+const eye=`<path fill="#1d191e" d="M197 196Q180 181 198 164Q218 142 231 162Q236 177 212 193Q201 202 197 196Z"/>
+<path stroke="#f9f7f5" fill="none" stroke-width="1.6" d="M197 188L210 171L200 181L219 161M204 192L224 171L212 179L220 169M195 177L204 167"/>`
+const body=source?'<image href="'+source+'" width="500" height="500" preserveAspectRatio="xMidYMid meet"/>':`
+<g stroke="#252127" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="#fffefa" filter="url(#pen)">
+<path d="M48 522Q46 384 80 313L138 224L168 199L170 181Q184 147 217 119L269 119Q307 139 342 203Q427 336 466 503Z"/>
+<g transform="rotate(${[0,-6,3,-3,7,-4,2,-4,0,6,0,-5,0,3,0,-3,0,2][i]} 252 244)">
+<g id="gaze"><g id="lids">${expression(i,eye)}</g></g>
+<g id="snout">
+<path d="M229 275Q245 220 265 269L248 285Z" fill="#fac7d6" stroke="none" filter="url(#soft)"/>
+<path fill="none" d="M228 274L233 280L244 284M254 284L264 278"/>
+</g>
+<path id="jaw" d="${mouth}" fill="${[1,2,12,14,16,17].includes(i)?'#33252b':'none'}"/>
+</g>
+<path d="M338 451Q317 447 320 460Q323 467 340 460M143 298Q192 308 220 355C234 447 192 474 133 454"/>
+<path d="M181 404Q156 401 146 380" fill="none"/>
+</g>`
+$('#drawing').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1500" viewBox="0 0 500 500" role="img" aria-label="Hamster: ${label}">
+<defs><filter id="soft"><feGaussianBlur stdDeviation="3"/></filter><filter id="pen" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".28" numOctaves="2" seed="4" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
+<rect width="500" height="500" fill="${source?'#000':'#faf9f6'}"/>
+<g id="hamster">${source?body:'<g id="breath"><g id="lean">'+body+'</g></g>'}<g id="paws"><g id="bounce" class="${i===2?'wave':''}"><g stroke="#252127" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="#fffefa" filter="url(#pen)">${paw}</g></g></g><g id="effects">${accents(i)}</g></g>
+</svg>`
+}
+
+show(0)
+$('#choose').onclick=()=>$('#file').click()
+$('#reset').onclick=()=>{source='';$('#reset').hidden=true;$('#file').value='';show(selected)}
+$('#file').onchange=async e=>{
+const file=e.target.files[0]
+if(!file)return
+try{
+if(!/^image\/(webp|jpeg|png)$/i.test(file.type)||file.size>10000000)throw Error()
+const reader=new FileReader()
+const data=await new Promise((resolve,reject)=>{reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)})
+const img=new Image();img.src=data;await img.decode()
+source=data;$('#reset').hidden=false;show(selected)
+}catch{alert('Choose a PNG, JPG or WebP image under 10 MB.')}
+}
+$('#drawing').onclick=()=>show((selected+1)%poses.length)
+onkeydown=e=>{if(!e.ctrlKey&&!e.altKey&&!e.metaKey){
+if(/^[1-9]$/.test(e.key))show(+e.key-1)
+if(['ArrowLeft','ArrowRight'].includes(e.key))show((selected+(e.key==='ArrowLeft'?-1:1)+poses.length)%poses.length)
+}}
+const saveButton=$('#save')
+let cameraLive=false
+function setCaptureMode(live){
+  cameraLive=live
+  $('#saveLabel').textContent='Save'
+  saveButton.title=live?'Download the hamster and your camera snapshot':'Download the hamster only'
+}
+setCaptureMode(false)
+async function decodeSvg(node){
+  const image=new Image()
+  image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(node))
+  await image.decode()
+  return image
+}
+saveButton.onclick=async()=>{
+  const both=cameraLive, name=poses[selected][0], side=1500
+  if(both&&(!stream||video.readyState<2||!video.videoWidth||!video.videoHeight)){
+    alert('The camera frame is not ready. Please try again.')
+    return
+  }
+  saveButton.disabled=true
+  try{
+    const output=document.createElement('canvas')
+    output.width=both?side*2:side
+    output.height=side
+    const pen=output.getContext('2d')
+    // Freeze the raw video at click time, before decoding either SVG.
+    if(both){
+      const w=video.videoWidth,h=video.videoHeight,crop=Math.min(w,h)
+      pen.save()
+      pen.translate(output.width,0)
+      pen.scale(-1,1)
+      pen.drawImage(video,(w-crop)/2,(h-crop)/2,crop,crop,0,0,side,side)
+      pen.restore()
+    }
+    const [art,logo]=await Promise.all([decodeSvg($('#drawing svg')),decodeSvg($('nav b svg'))])
+    pen.drawImage(art,0,0,side,side)
+    pen.drawImage(logo,output.width-142,side-142,108,108)
+    const blob=await new Promise(resolve=>output.toBlob(resolve,'image/png'))
+    if(!blob)throw Error('PNG unavailable')
+    const link=document.createElement('a')
+    link.download='PosePop-'+name+(both?'-together':'')+'.png'
+    link.href=URL.createObjectURL(blob)
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+    link.click()
+  }catch{
+    alert('Could not save the picture. Please try again.')
+  }finally{
+    saveButton.disabled=false
+  }
+}
+const video=$('video'),canvas=$('canvas'),ctx=canvas.getContext('2d'),start=$('#start'),stopBtn=$('#stop'),reading=$('#reading')
+let model,stream,session=0,prev=-1,count=0,last=0,frame=-1
+function stop(message=''){
+setCaptureMode(false)
+holdUntil=0;session++;stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;canvas.width=1;count=0;frame=-1
+$('.cam').classList.remove('active')
+stopBtn.hidden=reading.hidden=true;$('#intro').hidden=start.hidden=false;$('#hint').textContent=message
+}
+start.onclick=async()=>{
+const ticket=++session
+start.hidden=true;stopBtn.hidden=false
+$('#hint').textContent='Loading Google MediaPipe…'
+let loading=true
+try{
+if(!navigator.mediaDevices?.getUserMedia)return stop('Use Chrome or Edge on localhost or HTTPS to enable the camera.')
+if(!model){
+const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14'
+const {FilesetResolver,GestureRecognizer}=await import(base+'/vision_bundle.mjs')
+const engine=await GestureRecognizer.createFromOptions(await FilesetResolver.forVisionTasks(base+'/wasm'),{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task'},runningMode:'VIDEO',numHands:2})
+if(ticket!==session){engine.close();return}
+model=engine
+}
+loading=false
+$('#hint').textContent='Connecting...'
+let s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}})
+if(ticket!==session){s.getTracks().forEach(t=>t.stop());return}
+stream=s;video.srcObject=s;await video.play()
+if(ticket!==session)return
+s.getVideoTracks()[0].onended=()=>{if(session===ticket)stop('Camera disconnected. Reconnect and try again.')}
+$('.cam').classList.add('active')
+setCaptureMode(true)
+$('#intro').hidden=true;reading.hidden=false;reading.textContent=''
+loop(ticket)
+}catch(e){if(session===ticket)stop(loading?'Model unavailable.':e.name==='NotAllowedError'?'Camera blocked.':'Camera unavailable. Close other camera apps and retry.')}
+}
+
+// Use palm-relative distances so the finger rules also work on mirrored hands.
+function fingerPose(points,aspect=1){
+if(!points||points.length!==21)return null
+const d=(a,b)=>Math.hypot((points[a].x-points[b].x)*aspect,points[a].y-points[b].y)
+const palm=d(0,9)
+if(!(palm>.035))return null
+const up=[8,12,16,20].map(t=>d(0,t)>d(0,t-2)+.19*palm && d(t,t-3)>.78*(d(t,t-1)+d(t-1,t-2)+d(t-2,t-3)))
+const [index,middle,ring,pinky]=up
+const thumb=d(4,5)>.73*palm&&d(4,17)>1.12*palm
+if(middle&&ring&&pinky&&d(4,8)<.28*palm)return 'OK'
+if(index&&!middle&&!ring&&pinky&&!thumb)return 'Rock'
+if(!index&&!middle&&!ring&&pinky&&thumb)return 'Shaka'
+if(index&&middle&&ring&&!pinky)return 'Three'
+if(index&&middle&&ring&&pinky&&!thumb&&d(4,13)<.65*palm)return 'Four'
+return null
+}
+function detect(result,aspect){
+const hands=result.landmarks.map((points,n)=>{
+const guess=result.gestures[n]?.[0]
+const key=fingerPose(points,aspect)
+if(key)return {categoryName:key,custom:true}
+return guess?.score>=.6&&poses.slice(0,7).some(p=>p[0]===guess.categoryName)?guess:null
+})
+const [a,b]=hands
+if(a&&b&&a.categoryName===b.categoryName&&doubles.some(n=>poses[n][0]===a.categoryName)){
+return {categoryName:'Double_'+a.categoryName,custom:true}
+}
+return a||b
+}
+function react(g){
+let i=(g?.custom||g?.score>=.6)?poses.findIndex(p=>p[0]===g.categoryName):-1
+count=i===prev?count+1:1;prev=i
+if(i<0){reading.textContent='';return}
+if(count>=3){if(selected!==i)show(i);reading.textContent=poses[i][1]+(g.custom?'':' / '+Math.round(g.score*100)+'%')}
+else reading.textContent=''
+}
+function loop(ticket){
+if(ticket!==session)return
+let now=performance.now()
+try{
+if(video.readyState>=2&&video.currentTime!==frame&&now-last>65){
+frame=video.currentTime;last=now
+let result=model.recognizeForVideo(video,now)
+let w=canvas.width=video.videoWidth,h=canvas.height=video.videoHeight
+for(const points of result.landmarks){
+ctx.strokeStyle='#ffdc77';ctx.lineWidth=3
+for(let chain of [[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20],[17,0]]){
+ctx.beginPath();for(let n of chain)ctx.lineTo(points[n].x*w,points[n].y*h);ctx.stroke()}
+ctx.fillStyle='white';for(let p of points){ctx.beginPath();ctx.arc(p.x*w,p.y*h,4,0,7);ctx.fill()}
+}
+trackPalm(result.landmarks,w,h)
+react(detect(result,w/h))
+}
+requestAnimationFrame(()=>loop(ticket))
+}catch{stop('Tracking paused.')}
+}
+stopBtn.onclick=()=>stop()
+addEventListener('pagehide',()=>stop())
+let inWelcome=false, lastPose=0, lastImage=''
+function welcome(open){
+  if(open===inWelcome)return
+  if(open){
+    if(stream||start.hidden)stop()
+    lastPose=selected
+    lastImage=source
+    source=''
+  }else{
+    source=lastImage
+  }
+  inWelcome=open
+  $('main').classList.toggle('landing',open)
+  show(open?2:lastPose)
+  if(!open)start.focus({preventScroll:true})
+  else if(document.activeElement===$('#home'))$('#enter').focus({preventScroll:true})
+  window.scrollTo(0,0)
+}
+$('#enter').onclick=()=>welcome(false)
+$('#home').onclick=()=>welcome(true)
+if(typeof window!=='undefined')welcome(true)
+</script></html>
+
