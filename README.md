@@ -1,8 +1,3 @@
-# PosePop | DevFest Buildathon
-
-## Submission pitch
-
-What if you could make a reaction meme just by raising a hand? PosePop turns 18 hand gestures and combinations into animated reactions from a grinning hamster. Google MediaPipe recognizes the pose in the browser. Clicking Save pairs the hamster with a mirrored camera snapshot. With the camera off, Save downloads only the illustration.
 
 ## Run
 
